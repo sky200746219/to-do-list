@@ -13,13 +13,18 @@ const pool = mysql.createPool({
   user: 'root',
   password: '200746219QQA',
   database: 'todo_db',
-  port: 3300
+  port: 3300,
+  charset: 'utf8mb4'
 })
 
 app.get('/api/todos', async (req, res) => {
   try {
-    const [rows] = await pool.query('SELECT * FROM todos ORDER BY created_at DESC')
-    res.json(rows)
+    const [rows] = await pool.query('SELECT id, text, completed, created_at, updated_at FROM todos ORDER BY created_at DESC')
+    const todos = rows.map(row => ({
+      ...row,
+      completed: Boolean(row.completed)
+    }))
+    res.json(todos)
   } catch (error) {
     console.error('Error fetching todos:', error)
     res.status(500).json({ error: 'Failed to fetch todos' })
@@ -36,8 +41,12 @@ app.post('/api/todos', async (req, res) => {
       'INSERT INTO todos (text, completed) VALUES (?, ?)',
       [text.trim(), false]
     )
-    const [rows] = await pool.query('SELECT * FROM todos WHERE id = ?', [result.insertId])
-    res.status(201).json(rows[0])
+    const [rows] = await pool.query('SELECT id, text, completed, created_at, updated_at FROM todos WHERE id = ?', [result.insertId])
+    const newTodo = {
+      ...rows[0],
+      completed: Boolean(rows[0].completed)
+    }
+    res.status(201).json(newTodo)
   } catch (error) {
     console.error('Error creating todo:', error)
     res.status(500).json({ error: 'Failed to create todo' })
@@ -47,14 +56,18 @@ app.post('/api/todos', async (req, res) => {
 app.put('/api/todos/:id/toggle', async (req, res) => {
   try {
     const { id } = req.params
-    const [todos] = await pool.query('SELECT * FROM todos WHERE id = ?', [id])
+    const [todos] = await pool.query('SELECT id, text, completed, created_at, updated_at FROM todos WHERE id = ?', [id])
     if (todos.length === 0) {
       return res.status(404).json({ error: 'Todo not found' })
     }
     const newCompleted = !todos[0].completed
     await pool.query('UPDATE todos SET completed = ? WHERE id = ?', [newCompleted, id])
-    const [rows] = await pool.query('SELECT * FROM todos WHERE id = ?', [id])
-    res.json(rows[0])
+    const [rows] = await pool.query('SELECT id, text, completed, created_at, updated_at FROM todos WHERE id = ?', [id])
+    const updatedTodo = {
+      ...rows[0],
+      completed: Boolean(rows[0].completed)
+    }
+    res.json(updatedTodo)
   } catch (error) {
     console.error('Error toggling todo:', error)
     res.status(500).json({ error: 'Failed to toggle todo' })
