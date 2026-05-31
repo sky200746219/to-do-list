@@ -1,10 +1,9 @@
 <template>
   <ul class="todo-list">
     <TodoItem
-      v-for="(todo, index) in todos"
-      :key="index"
-      :text="todo.text"
-      :is-completed="todo.completed"
+      v-for="todo in todos"
+      :key="todo.id"
+      :todo="todo"
     />
   </ul>
 </template>

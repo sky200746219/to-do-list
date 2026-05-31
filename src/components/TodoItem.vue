@@ -1,20 +1,16 @@
 <template>
-  <li class="todo-item" :class="{ completed: isCompleted }">
-    <input type="checkbox" class="todo-checkbox" :checked="isCompleted" />
-    <span class="todo-text">{{ text }}</span>
+  <li class="todo-item" :class="{ completed: todo.completed }">
+    <input type="checkbox" class="todo-checkbox" :checked="todo.completed" />
+    <span class="todo-text">{{ todo.text }}</span>
     <button class="delete-btn">×</button>
   </li>
 </template>
 
 <script setup>
 defineProps({
-  text: {
-    type: String,
+  todo: {
+    type: Object,
     required: true
-  },
-  isCompleted: {
-    type: Boolean,
-    default: false
   }
 })
 </script>

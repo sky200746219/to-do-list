@@ -1,7 +1,7 @@
 <template>
   <div class="todo-container">
     <TodoHeader />
-    <TodoInput />
+    <TodoInput @add-todo="addTodo" />
     <TodoFilter />
     <TodoList :todos="todos" />
     <TodoFooter :remaining-count="remainingCount" />
@@ -9,18 +9,31 @@
 </template>
 
 <script setup>
+import { reactive, computed } from 'vue'
 import TodoHeader from './components/TodoHeader.vue'
 import TodoInput from './components/TodoInput.vue'
 import TodoFilter from './components/TodoFilter.vue'
 import TodoList from './components/TodoList.vue'
 import TodoFooter from './components/TodoFooter.vue'
 
-const todos = [
-  { text: '完成项目文档', completed: true },
-  { text: '编写代码注释', completed: false },
-  { text: '测试应用功能', completed: false },
-  { text: '优化页面样式', completed: false }
-]
+const todos = reactive([
+  { id: 1, text: '完成项目文档', completed: true },
+  { id: 2, text: '编写代码注释', completed: false },
+  { id: 3, text: '测试应用功能', completed: false },
+  { id: 4, text: '优化页面样式', completed: false }
+])
 
-const remainingCount = 3
+const remainingCount = computed(() => {
+  return todos.filter(todo => !todo.completed).length
+})
+
+const addTodo = (text) => {
+  if (!text.trim()) return
+  const newTodo = {
+    id: Date.now(),
+    text: text.trim(),
+    completed: false
+  }
+  todos.push(newTodo)
+}
 </script>
