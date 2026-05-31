@@ -98,6 +98,43 @@ app.delete('/api/todos/clear-completed', async (req, res) => {
   }
 })
 
+app.post('/api/login', async (req, res) => {
+  try {
+    const { username, password } = req.body
+
+    if (!username || !password) {
+      return res.status(400).json({ error: '用户名和密码不能为空' })
+    }
+
+    const [rows] = await pool.query(
+      'SELECT id, username, password FROM password WHERE username = ?',
+      [username]
+    )
+
+    if (rows.length === 0) {
+      return res.status(401).json({ error: '用户名或密码错误' })
+    }
+
+    const user = rows[0]
+
+    if (password !== user.password) {
+      return res.status(401).json({ error: '用户名或密码错误' })
+    }
+
+    res.json({
+      success: true,
+      message: '登录成功',
+      user: {
+        id: user.id,
+        username: user.username
+      }
+    })
+  } catch (error) {
+    console.error('Error during login:', error)
+    res.status(500).json({ error: '登录失败，请稍后重试' })
+  }
+})
+
 async function testConnection() {
   try {
     const connection = await pool.getConnection()
