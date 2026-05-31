@@ -1,10 +1,39 @@
 <template>
   <div class="filter-tabs">
-    <button class="filter-btn active">全部</button>
-    <button class="filter-btn">未完成</button>
-    <button class="filter-btn">已完成</button>
+    <button
+      class="filter-btn"
+      :class="{ active: currentFilter === 'all' }"
+      @click="emit('set-filter', 'all')"
+    >
+      全部
+    </button>
+    <button
+      class="filter-btn"
+      :class="{ active: currentFilter === 'active' }"
+      @click="emit('set-filter', 'active')"
+    >
+      未完成
+    </button>
+    <button
+      class="filter-btn"
+      :class="{ active: currentFilter === 'completed' }"
+      @click="emit('set-filter', 'completed')"
+    >
+      已完成
+    </button>
   </div>
 </template>
+
+<script setup>
+defineProps({
+  currentFilter: {
+    type: String,
+    required: true
+  }
+})
+
+const emit = defineEmits(['set-filter'])
+</script>
 
 <style scoped>
 .filter-tabs {

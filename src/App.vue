@@ -2,9 +2,12 @@
   <div class="todo-container">
     <TodoHeader />
     <TodoInput @add-todo="addTodo" />
-    <TodoFilter />
+    <TodoFilter
+      :current-filter="currentFilter"
+      @set-filter="setFilter"
+    />
     <TodoList
-      :todos="todos"
+      :todos="filteredTodos"
       @delete-todo="deleteTodo"
       @toggle-todo="toggleTodo"
     />
@@ -16,7 +19,7 @@
 </template>
 
 <script setup>
-import { reactive, computed } from 'vue'
+import { reactive, computed, ref } from 'vue'
 import TodoHeader from './components/TodoHeader.vue'
 import TodoInput from './components/TodoInput.vue'
 import TodoFilter from './components/TodoFilter.vue'
@@ -29,6 +32,17 @@ const todos = reactive([
   { id: 3, text: '测试应用功能', completed: false },
   { id: 4, text: '优化页面样式', completed: false }
 ])
+
+const currentFilter = ref('all')
+
+const filteredTodos = computed(() => {
+  if (currentFilter.value === 'active') {
+    return todos.filter(todo => !todo.completed)
+  } else if (currentFilter.value === 'completed') {
+    return todos.filter(todo => todo.completed)
+  }
+  return todos
+})
 
 const remainingCount = computed(() => {
   return todos.filter(todo => !todo.completed).length
@@ -66,5 +80,9 @@ const clearCompleted = () => {
       todos.splice(index, 1)
     }
   })
+}
+
+const setFilter = (filter) => {
+  currentFilter.value = filter
 }
 </script>
