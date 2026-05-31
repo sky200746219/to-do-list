@@ -1,7 +1,7 @@
 <template>
   <div class="todo-footer">
     <span class="todo-count">剩余 {{ remainingCount }} 项未完成</span>
-    <button class="clear-btn">清除已完成</button>
+    <button class="clear-btn" @click="emit('clear-completed')">清除已完成</button>
   </div>
 </template>
 
@@ -12,6 +12,8 @@ defineProps({
     required: true
   }
 })
+
+const emit = defineEmits(['clear-completed'])
 </script>
 
 <style scoped>

@@ -3,8 +3,15 @@
     <TodoHeader />
     <TodoInput @add-todo="addTodo" />
     <TodoFilter />
-    <TodoList :todos="todos" @delete-todo="deleteTodo" />
-    <TodoFooter :remaining-count="remainingCount" />
+    <TodoList
+      :todos="todos"
+      @delete-todo="deleteTodo"
+      @toggle-todo="toggleTodo"
+    />
+    <TodoFooter
+      :remaining-count="remainingCount"
+      @clear-completed="clearCompleted"
+    />
   </div>
 </template>
 
@@ -42,5 +49,22 @@ const deleteTodo = (id) => {
   if (index !== -1) {
     todos.splice(index, 1)
   }
+}
+
+const toggleTodo = (id) => {
+  const todo = todos.find(t => t.id === id)
+  if (todo) {
+    todo.completed = !todo.completed
+  }
+}
+
+const clearCompleted = () => {
+  const completedTodos = todos.filter(todo => todo.completed)
+  completedTodos.forEach(todo => {
+    const index = todos.findIndex(t => t.id === todo.id)
+    if (index !== -1) {
+      todos.splice(index, 1)
+    }
+  })
 }
 </script>

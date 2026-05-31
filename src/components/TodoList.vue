@@ -5,6 +5,7 @@
       :key="todo.id"
       :todo="todo"
       @delete="emit('delete-todo', todo.id)"
+      @toggle="emit('toggle-todo', todo.id)"
     />
   </ul>
 </template>
@@ -19,7 +20,7 @@ defineProps({
   }
 })
 
-const emit = defineEmits(['delete-todo'])
+const emit = defineEmits(['delete-todo', 'toggle-todo'])
 </script>
 
 <style scoped>
