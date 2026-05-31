@@ -3,7 +3,7 @@
     <TodoHeader />
     <TodoInput @add-todo="addTodo" />
     <TodoFilter />
-    <TodoList :todos="todos" />
+    <TodoList :todos="todos" @delete-todo="deleteTodo" />
     <TodoFooter :remaining-count="remainingCount" />
   </div>
 </template>
@@ -35,5 +35,12 @@ const addTodo = (text) => {
     completed: false
   }
   todos.push(newTodo)
+}
+
+const deleteTodo = (id) => {
+  const index = todos.findIndex(todo => todo.id === id)
+  if (index !== -1) {
+    todos.splice(index, 1)
+  }
 }
 </script>

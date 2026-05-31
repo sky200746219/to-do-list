@@ -2,7 +2,7 @@
   <li class="todo-item" :class="{ completed: todo.completed }">
     <input type="checkbox" class="todo-checkbox" :checked="todo.completed" />
     <span class="todo-text">{{ todo.text }}</span>
-    <button class="delete-btn">×</button>
+    <button class="delete-btn" @click="emit('delete')">×</button>
   </li>
 </template>
 
@@ -13,6 +13,8 @@ defineProps({
     required: true
   }
 })
+
+const emit = defineEmits(['delete'])
 </script>
 
 <style scoped>

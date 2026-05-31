@@ -4,6 +4,7 @@
       v-for="todo in todos"
       :key="todo.id"
       :todo="todo"
+      @delete="emit('delete-todo', todo.id)"
     />
   </ul>
 </template>
@@ -17,6 +18,8 @@ defineProps({
     required: true
   }
 })
+
+const emit = defineEmits(['delete-todo'])
 </script>
 
 <style scoped>
