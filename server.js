@@ -13,7 +13,7 @@ const pool = mysql.createPool({
   user: 'root',
   password: '200746219QQA',
   database: 'todo_db',
-  port: 3300,
+  port: 3306,
   charset: 'utf8mb4'
 })
 
@@ -98,6 +98,22 @@ app.delete('/api/todos/clear-completed', async (req, res) => {
   }
 })
 
-app.listen(PORT, () => {
-  console.log(`Server is running on http://localhost:${PORT}`)
+async function testConnection() {
+  try {
+    const connection = await pool.getConnection()
+    console.log('✅ MySQL connection successful')
+    connection.release()
+  } catch (error) {
+    console.error('❌ MySQL connection failed:', error)
+    process.exit(1)
+  }
+}
+
+testConnection().then(() => {
+  app.listen(PORT, () => {
+    console.log(`✅ Server is running on http://localhost:${PORT}`)
+  })
+}).catch(error => {
+  console.error('❌ Server startup failed:', error)
+  process.exit(1)
 })
