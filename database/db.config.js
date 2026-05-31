@@ -1,4 +1,4 @@
-module.exports = {
+export default {
   host: 'localhost',
   user: 'root',
   password: '200746219QQA',

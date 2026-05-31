@@ -1,7 +1,6 @@
-const express = require('express')
-const mysql = require('mysql2/promise')
-const cors = require('cors')
-const dbConfig = require('./database/db.config.js')
+import express from 'express'
+import mysql from 'mysql2/promise'
+import cors from 'cors'
 
 const app = express()
 const PORT = 3000
@@ -9,12 +8,13 @@ const PORT = 3000
 app.use(cors())
 app.use(express.json())
 
-let pool
-
-async function initDB() {
-  pool = mysql.createPool(dbConfig)
-  return pool
-}
+const pool = mysql.createPool({
+  host: 'localhost',
+  user: 'root',
+  password: '200746219QQA',
+  database: 'todo_db',
+  port: 3300
+})
 
 app.get('/api/todos', async (req, res) => {
   try {
@@ -85,13 +85,6 @@ app.delete('/api/todos/clear-completed', async (req, res) => {
   }
 })
 
-initDB()
-  .then(() => {
-    app.listen(PORT, () => {
-      console.log(`Server is running on http://localhost:${PORT}`)
-    })
-  })
-  .catch(err => {
-    console.error('Failed to initialize database:', err)
-    process.exit(1)
-  })
+app.listen(PORT, () => {
+  console.log(`Server is running on http://localhost:${PORT}`)
+})
