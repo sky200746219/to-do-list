@@ -19,70 +19,94 @@
 </template>
 
 <script setup>
-import { reactive, computed, ref } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import TodoHeader from './components/TodoHeader.vue'
 import TodoInput from './components/TodoInput.vue'
 import TodoFilter from './components/TodoFilter.vue'
 import TodoList from './components/TodoList.vue'
 import TodoFooter from './components/TodoFooter.vue'
 
-const todos = reactive([
-  { id: 1, text: '完成项目文档', completed: true },
-  { id: 2, text: '编写代码注释', completed: false },
-  { id: 3, text: '测试应用功能', completed: false },
-  { id: 4, text: '优化页面样式', completed: false }
-])
+const API_BASE = 'http://localhost:3000/api'
 
+const todos = ref([])
 const currentFilter = ref('all')
 
 const filteredTodos = computed(() => {
   if (currentFilter.value === 'active') {
-    return todos.filter(todo => !todo.completed)
+    return todos.value.filter(todo => !todo.completed)
   } else if (currentFilter.value === 'completed') {
-    return todos.filter(todo => todo.completed)
+    return todos.value.filter(todo => todo.completed)
   }
-  return todos
+  return todos.value
 })
 
 const remainingCount = computed(() => {
-  return todos.filter(todo => !todo.completed).length
+  return todos.value.filter(todo => !todo.completed).length
 })
 
-const addTodo = (text) => {
+const fetchTodos = async () => {
+  try {
+    const response = await fetch(`${API_BASE}/todos`)
+    const data = await response.json()
+    todos.value = data
+  } catch (error) {
+    console.error('Failed to fetch todos:', error)
+  }
+}
+
+const addTodo = async (text) => {
   if (!text.trim()) return
-  const newTodo = {
-    id: Date.now(),
-    text: text.trim(),
-    completed: false
-  }
-  todos.push(newTodo)
-}
-
-const deleteTodo = (id) => {
-  const index = todos.findIndex(todo => todo.id === id)
-  if (index !== -1) {
-    todos.splice(index, 1)
+  try {
+    const response = await fetch(`${API_BASE}/todos`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text })
+    })
+    const newTodo = await response.json()
+    todos.value.unshift(newTodo)
+  } catch (error) {
+    console.error('Failed to add todo:', error)
   }
 }
 
-const toggleTodo = (id) => {
-  const todo = todos.find(t => t.id === id)
-  if (todo) {
-    todo.completed = !todo.completed
+const deleteTodo = async (id) => {
+  try {
+    await fetch(`${API_BASE}/todos/${id}`, { method: 'DELETE' })
+    todos.value = todos.value.filter(todo => todo.id !== id)
+  } catch (error) {
+    console.error('Failed to delete todo:', error)
   }
 }
 
-const clearCompleted = () => {
-  const completedTodos = todos.filter(todo => todo.completed)
-  completedTodos.forEach(todo => {
-    const index = todos.findIndex(t => t.id === todo.id)
+const toggleTodo = async (id) => {
+  try {
+    const response = await fetch(`${API_BASE}/todos/${id}/toggle`, {
+      method: 'PUT'
+    })
+    const updatedTodo = await response.json()
+    const index = todos.value.findIndex(todo => todo.id === id)
     if (index !== -1) {
-      todos.splice(index, 1)
+      todos.value[index] = updatedTodo
     }
-  })
+  } catch (error) {
+    console.error('Failed to toggle todo:', error)
+  }
+}
+
+const clearCompleted = async () => {
+  try {
+    await fetch(`${API_BASE}/todos/clear-completed`, { method: 'DELETE' })
+    todos.value = todos.value.filter(todo => !todo.completed)
+  } catch (error) {
+    console.error('Failed to clear completed todos:', error)
+  }
 }
 
 const setFilter = (filter) => {
   currentFilter.value = filter
 }
+
+onMounted(() => {
+  fetchTodos()
+})
 </script>
